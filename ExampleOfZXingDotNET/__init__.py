@@ -12,6 +12,7 @@ from pathlib import Path
 from sys import path as systemPath
 from System import Environment as env
 
+DOTNET_SHARED = sorted(Path(r"C:\Program Files\dotnet\shared\Microsoft.WindowsDesktop.App").glob("8.0.*"))[-1]
 IRONPYTHON_HOME = env.GetEnvironmentVariable("IRONPYTHON_HOME")
 if IRONPYTHON_HOME is None:
     raise Exception("Error : Set path of IRONPYTHON_HOME.")
@@ -20,6 +21,7 @@ CURRENT_DIR = Path(__file__).resolve().parent
 IRONPYTHON_HOME_PATH = Path(IRONPYTHON_HOME)
 
 _lstPath = [
+    DOTNET_SHARED,
     IRONPYTHON_HOME_PATH / "Lib",
     IRONPYTHON_HOME_PATH / "DLLs",
     CURRENT_DIR
@@ -33,15 +35,15 @@ for i in _lstPath:
 
 import clr
 
-# 出力されたDLL群を優先的に参照し、ランタイムの不整合を防ぐ
+# 出力されたDLL群とWindowsDesktopランタイムのSystem.Drawingを参照し、ランタイムの不整合を防ぐ
 dlls = [
-    "System.Drawing.Common.dll",
-    "zxing.dll", 
-    "ZXing.Windows.Compatibility.dll"
+    DOTNET_SHARED / "System.Drawing.Common.dll",
+    DOTNET_SHARED / "Microsoft.Win32.SystemEvents.dll",
+    CURRENT_DIR / "zxing.dll",
+    CURRENT_DIR / "ZXing.Windows.Compatibility.dll"
 ]
 
-for dll in dlls:
-    dll_path = CURRENT_DIR / dll
+for dll_path in dlls:
     if dll_path.exists():
         clr.AddReferenceToFileAndPath(str(dll_path))
 
